@@ -98,7 +98,7 @@ export function ShareCard({ result, content }: { result: AnalysisResult; content
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
         Shareable alert card
       </p>
-      <p className="mt-2 whitespace-pre-wrap text-[12.5px] leading-relaxed text-slate-400">
+      <p className="mt-2 whitespace-pre-wrap break-words text-[12.5px] leading-relaxed text-slate-400">
         {text}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

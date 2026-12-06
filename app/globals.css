@@ -7,10 +7,63 @@
 }
 
 body {
+  background-color: #05070d;
+}
+
+/* Fixed art layer: the generated cyber-mesh backdrop sits behind all content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: url("/backgrounds/mesh-network.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.62;
+}
+
+/* Scrim keeps text contrast high over the artwork, at any viewport ratio. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
-    radial-gradient(70rem 40rem at 15% -10%, rgba(92, 200, 255, 0.12), transparent 60%),
-    radial-gradient(60rem 40rem at 90% 0%, rgba(46, 230, 168, 0.08), transparent 55%);
+    radial-gradient(70rem 40rem at 15% -10%, rgba(92, 200, 255, 0.14), transparent 60%),
+    radial-gradient(60rem 40rem at 90% 0%, rgba(46, 230, 168, 0.08), transparent 55%),
+    linear-gradient(180deg, rgba(5, 7, 13, 0.62) 0%, rgba(5, 7, 13, 0.8) 45%, rgba(5, 7, 13, 0.94) 100%);
   background-repeat: no-repeat;
+}
+
+/* Header art: the supplied shield/vault artwork, faded into the right edge. */
+.hero-art {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Below 640px the header is a single narrow column, so the art only adds noise. */
+@media (min-width: 640px) {
+  .hero-art::after {
+    content: "";
+    position: absolute;
+    top: -1.5rem;
+    right: -1rem;
+    width: min(34rem, 58%);
+    height: calc(100% + 3rem);
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/backgrounds/cyber-shield.webp");
+    background-repeat: no-repeat;
+    background-position: 100% 38%;
+    background-size: 260% auto;
+    border-radius: 1.25rem;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    opacity: 0.42;
+    -webkit-mask-image: radial-gradient(ellipse 78% 92% at 88% 46%, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.45) 58%, transparent 80%);
+    mask-image: radial-gradient(ellipse 78% 92% at 88% 46%, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.45) 58%, transparent 80%);
+  }
 }
 
 ::selection {
@@ -29,8 +82,8 @@ body {
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5
-      px-2.5 py-1 text-[11px] font-medium tracking-wide;
+    @apply inline-flex max-w-full items-center gap-1.5 break-words rounded-full border
+      border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium tracking-wide;
   }
 
   .btn-primary {
@@ -45,8 +98,8 @@ body {
   }
 
   .tab {
-    @apply flex-1 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition
-      hover:text-slate-200;
+    @apply min-w-0 flex-1 rounded-xl px-2 py-2.5 text-[12.5px] font-medium leading-tight
+      text-slate-400 transition hover:text-slate-200 sm:px-3 sm:text-sm;
   }
 
   .tab-active {

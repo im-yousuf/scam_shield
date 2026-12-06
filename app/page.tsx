@@ -25,7 +25,7 @@ function ShieldMark() {
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:pt-12">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <header className="hero-art mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
             <ShieldMark />

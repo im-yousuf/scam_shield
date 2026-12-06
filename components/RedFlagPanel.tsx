@@ -92,7 +92,7 @@ export function RedFlagList({ flags }: { flags: RedFlag[] }) {
               <span className={`chip ${tone}`}>{flag.category}</span>
               <span className="text-sm font-semibold text-white">{flag.tactic}</span>
             </div>
-            <p className="mt-2 select-all font-mono text-xs text-signal-danger/90">
+            <p className="mt-2 select-all break-words font-mono text-xs text-signal-danger/90">
               “{flag.trigger_text}”
             </p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400">{flag.explanation}</p>

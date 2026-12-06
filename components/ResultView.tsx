@@ -63,14 +63,14 @@ export function ResultView({
             Verdict
           </p>
           <h2 className="mt-1 text-xl font-semibold text-white">{result.scam_category}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{result.summary}</p>
+          <p className="mt-2 max-w-2xl break-words text-sm leading-relaxed text-slate-400">{result.summary}</p>
         </div>
         <button type="button" onClick={onReset} className="btn-ghost text-xs">
           New check
         </button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[220px_1fr]">
+      <div className="grid gap-5 md:grid-cols-[190px_1fr] lg:grid-cols-[220px_1fr]">
         <div className="rounded-xl border border-white/10 bg-ink-850/50 p-4">
           <RiskGauge score={result.risk_score} level={result.risk_level} />
           <div className="mt-3 space-y-1 border-t border-white/5 pt-3 text-[11px] text-slate-500">
@@ -118,7 +118,7 @@ export function ResultView({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2">
         <div>
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Why it was flagged ({result.red_flags.length})
@@ -137,7 +137,7 @@ export function ResultView({
       </div>
 
       {result.engine.notes.length > 0 && (
-        <p className="border-t border-white/5 pt-3 text-[11px] text-slate-500">
+        <p className="break-words border-t border-white/5 pt-3 text-[11px] text-slate-500">
           {result.engine.notes.join(" ")}
         </p>
       )}

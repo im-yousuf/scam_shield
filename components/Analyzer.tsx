@@ -128,9 +128,9 @@ export function Analyzer() {
                 className="field resize-y font-mono text-[13px]"
                 maxLength={MAX_CHARS}
               />
-              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+              <div className="mt-1.5 flex flex-col gap-0.5 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <span>Nothing is stored. Text is redacted before any external call.</span>
-                <span>
+                <span className="shrink-0 tabular-nums">
                   {text.length}/{MAX_CHARS}
                 </span>
               </div>
