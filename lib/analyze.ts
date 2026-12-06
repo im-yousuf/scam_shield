@@ -251,7 +251,7 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
     signals.safe_browsing_checked = sb.checked;
     signals.safe_browsing_flagged = sb.flagged;
   })().catch(() => {
-    notes.push("Network forensics were unavailable for this request.");
+    notes.push("Some link checks could not be completed for this request.");
   });
 
   const semantic = preLlm
@@ -268,10 +268,10 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
     const failure = lastLlmFailure();
     notes.push(
       failure === "no_key"
-        ? "No GEMINI_API_KEY is set on the server — running the deterministic engine only."
+        ? "AI explanations are switched off right now, so this verdict comes from pattern matching only."
         : failure === "quota"
-          ? "The language model's API quota is exhausted — running the deterministic engine only until it resets or billing is enabled."
-          : "The language model did not return a usable verdict; deterministic analysis only.",
+          ? "The AI service is at its usage limit, so this verdict comes from pattern matching only."
+          : "The AI check was inconclusive, so this verdict comes from pattern matching only.",
     );
   }
   if (signals.url_blocked) {
@@ -284,7 +284,7 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
       weight: 30,
     });
     domainScore += 30;
-    notes.push("Outbound request to a non-public address was blocked.");
+    notes.push("The link pointed to an internal or non-public address, so it was not opened.");
   }
 
   const allFlags = dedupeFlags([
@@ -329,9 +329,6 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
     summary = buildSummary(category, textScan.tactics, signals, score);
   }
 
-  if (notes.length === 0 && !signals.safe_browsing_checked && urls.length > 0) {
-    notes.push("Safe Browsing was not queried (no API key configured).");
-  }
 
   return {
     risk_score: Math.max(0, Math.min(100, score)),
