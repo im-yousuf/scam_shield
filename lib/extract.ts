@@ -7,7 +7,9 @@ const TLD_HINT =
   "com|net|org|info|biz|xyz|top|tk|ml|ga|cf|gq|click|live|shop|icu|buzz|rest|site|online|app|dev|io|co|in|us|uk|de|ru|cn|me|link|cc|win|vip|fit|cyou|sbs|work|support|help|pay|bank|zip|mov|review|country|stream|download|loan|quest|cfd";
 
 const URL_RE = new RegExp(
-  `(?:https?:\\/\\/|www\\.)[^\\s<>"'\\)\\]}]+` +
+  // IPv6 literals first, so "http://[::1]:80" is not cut short at the bracket.
+  `(?:https?:\\/\\/)?\\[[0-9a-fA-F:.]+\\](?::\\d{1,5})?(?:\\/[^\\s<>"'\\)\\]]*)?` +
+    `|(?:https?:\\/\\/|www\\.)[^\\s<>"'\\)\\]}]+` +
     `|(?<![\\w@.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:${TLD_HINT})(?::\\d{2,5})?(?:\\/[^\\s<>"'\\)\\]}]*)?`,
   "gi",
 );
@@ -20,7 +22,8 @@ export function normalizeUrl(raw: string): string {
 
 export function safeDomain(url: string): string | null {
   try {
-    return new URL(normalizeUrl(url)).hostname.toLowerCase().replace(/\.$/, "");
+    const host = new URL(normalizeUrl(url)).hostname.toLowerCase().replace(/\.$/, "");
+    return host.replace(/^\[|\]$/g, "");
   } catch {
     return null;
   }
@@ -34,9 +37,15 @@ export function extractUrls(content: string): { urls: string[]; domains: string[
   for (const candidate of found) {
     // Drop sentence fragments like "e.g." or version numbers.
     if (/^\d+\.\d+$/.test(candidate)) continue;
+
+    // An explicit scheme is always worth reporting, even for localhost or a bare host:
+    // those are exactly the cases the URL validator must reject (and flag).
+    const explicitScheme = /^https?:\/\//i.test(candidate) || /^\[/.test(candidate);
     const normalized = normalizeUrl(candidate);
     const domain = safeDomain(normalized);
-    if (!domain || !domain.includes(".")) continue;
+    if (!domain) continue;
+    if (!explicitScheme && !domain.includes(".")) continue;
+
     if (!urls.includes(candidate)) urls.push(candidate);
     domains.add(domain);
   }

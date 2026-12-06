@@ -36,7 +36,8 @@ export function parsePublicUrl(raw: string): URL {
     throw new UrlRejected(`Port ${url.port} is not allowed`);
   }
 
-  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  // WHATWG keeps brackets on IPv6 hostnames; strip them before address checks.
+  const host = url.hostname.toLowerCase().replace(/\.$/, "").replace(/^\[|\]$/g, "");
   if (!host) throw new UrlRejected("Missing host");
 
   // WHATWG parsing normalises decimal/hex/octal IPv4 spellings, so isIP is authoritative.

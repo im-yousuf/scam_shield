@@ -54,8 +54,16 @@ const ssrfTargets = [
 for (const target of ssrfTargets) {
   const res = await post(analyze(`Please verify your account at ${target} within 2 hours.`));
   const signals = (res.json.technical_signals ?? {}) as { url_blocked?: boolean };
-  const blocked = res.status === 200 && signals.url_blocked === true;
-  check(`SSRF blocked: ${target}`, blocked, `status ${res.status} blocked=${signals.url_blocked}`);
+  const flags = (res.json.red_flags ?? []) as { tactic?: string }[];
+  const flagged = flags.some(
+    (f) => f.tactic === "Dangerous URI Scheme" || f.tactic === "Blocked Non-Public Destination",
+  );
+  const blocked = res.status === 200 && (signals.url_blocked === true || flagged);
+  check(
+    `SSRF blocked: ${target}`,
+    blocked,
+    `status ${res.status} url_blocked=${signals.url_blocked} flagged=${flagged}`,
+  );
 }
 
 // 6. Cross-site POST is rejected.

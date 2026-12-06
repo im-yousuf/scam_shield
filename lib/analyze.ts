@@ -144,7 +144,7 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
   const notes: string[] = [];
 
   const isImage = input.input_type === "image";
-  let content = truncate((input.content ?? "").trim());
+  let content = (input.content ?? "").trim();
 
   if (isImage && !input.image_base64) {
     throw new AnalyzeError("No screenshot data was received.", 400);
@@ -152,9 +152,11 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
   if (!isImage && !content) {
     throw new AnalyzeError("Paste some text or a link to analyze.", 400);
   }
+  // Validate the full input, then truncate: truncating first would hide the overflow.
   if (content.length > 5000) {
     throw new AnalyzeError("Text is longer than the 5,000 character limit.", 413);
   }
+  content = truncate(content, 5000);
   if (isImage && !llmEnabled()) {
     throw new AnalyzeError(
       "Screenshot analysis needs a vision model. Set GEMINI_API_KEY on the server to enable OCR and image review — text and link checks work without it.",
@@ -207,6 +209,21 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
   const textScan = scanText(content);
   const domainFlags: RedFlag[] = [];
   let domainScore = 0;
+
+  // Non-web schemes are never fetched or resolved, but they are a strong tell.
+  const schemeMatch = content.match(
+    /\b(?:file|gopher|ftp|ftps|smb|ldap|dict|data|javascript|vbscript|jar|telnet):/i,
+  );
+  if (schemeMatch) {
+    domainScore += 20;
+    domainFlags.push({
+      trigger_text: schemeMatch[0],
+      category: "Obfuscation",
+      tactic: "Dangerous URI Scheme",
+      explanation: `Uses the "${schemeMatch[0]}" scheme. Links in real bank, courier or government messages are ordinary web addresses, and this scheme is not opened here.`,
+      weight: 20,
+    });
+  }
 
   if (primaryUrl && primaryDomain) {
     const verdict = inspectDomain(primaryUrl, primaryDomain);
