@@ -11,7 +11,7 @@ import { scanText, type ScamFamily } from "./heuristics";
 import { inspectDomain } from "./domains";
 import { checkSafeBrowsing, lookupDomainAge, traceRedirects } from "./forensics";
 import { decodeImageDataUrl } from "./security/image";
-import { analyzeWithLlm, llmEnabled } from "./llm";
+import { analyzeWithLlm, lastLlmFailure, llmEnabled } from "./llm";
 import { labelForFamily, playbookFor } from "./playbook";
 
 const FAMILIES: ScamFamily[] = [
@@ -265,10 +265,13 @@ export async function analyze(input: AnalyzeRequest): Promise<AnalysisResult> {
   const llmUsed = Boolean(llm);
 
   if (!llmUsed) {
+    const failure = lastLlmFailure();
     notes.push(
-      llmEnabled()
-        ? "The language model did not return a usable verdict; deterministic analysis only."
-        : "No GEMINI_API_KEY set — running the deterministic engine only.",
+      failure === "no_key"
+        ? "No GEMINI_API_KEY is set on the server — running the deterministic engine only."
+        : failure === "quota"
+          ? "The language model's API quota is exhausted — running the deterministic engine only until it resets or billing is enabled."
+          : "The language model did not return a usable verdict; deterministic analysis only.",
     );
   }
   if (signals.url_blocked) {

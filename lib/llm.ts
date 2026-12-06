@@ -109,13 +109,26 @@ export function llmEnabled(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
 }
 
+/** Why the last analysis fell back to heuristics only. Shown to the user, so keep it accurate. */
+export type LlmFailure = "no_key" | "quota" | "unavailable" | "invalid";
+
+let lastFailure: LlmFailure = "unavailable";
+
+export function lastLlmFailure(): LlmFailure {
+  return lastFailure;
+}
+
 export async function analyzeWithLlm(
   content: string,
   signals: string,
   image?: { base64: string; mimeType: string },
 ): Promise<LlmAnalysis | null> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
+  if (!key) {
+    lastFailure = "no_key";
+    return null;
+  }
+  let sawQuota = false;
 
   const parts: Record<string, unknown>[] = [
     { text: systemPrompt(signals) },
@@ -165,13 +178,21 @@ export async function analyzeWithLlm(
       // an auth or schema rejection will fail the same way for every model.
       if (![404, 429, 500, 502, 503, 504].includes(res.status)) {
         console.warn(`[llm] ${model} returned ${res.status}; falling back to heuristics only.`);
+        lastFailure = "invalid";
         return null;
       }
+      if (res.status === 429) sawQuota = true;
       console.warn(`[llm] ${model} unavailable (${res.status}); trying next model.`);
     }
-    if (!data) return null;
+    if (!data) {
+      lastFailure = sawQuota ? "quota" : "unavailable";
+      return null;
+    }
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    if (!text.trim()) return null;
+    if (!text.trim()) {
+      lastFailure = "invalid";
+      return null;
+    }
 
     const parsed = JSON.parse(text) as {
       risk_score?: number;
@@ -203,6 +224,7 @@ export async function analyzeWithLlm(
     };
   } catch (error) {
     console.warn(`[llm] request failed: ${error instanceof Error ? error.name : "unknown"}`);
+    lastFailure = error instanceof Error && error.name === "TimeoutError" ? "unavailable" : "invalid";
     return null;
   }
 }
