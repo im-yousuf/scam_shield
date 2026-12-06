@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Secrets: every env file except the shipped template
+.env
+.env.*
+!.env.example
+*.pem
+*.key
